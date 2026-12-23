@@ -16,8 +16,6 @@ src/
   response.py          <- alert parser + iptables responder (RESPOND)
   local.rules          <- 6 custom Snort 3 rules (DETECT)
 ```
-> A grader who prefers "runs out of the box" can instead import the exported VM appliance
-> (`sensor-ubuntu.ova`, submitted alongside this folder) and skip Sections 3–4.
 
 ---
 
@@ -144,7 +142,7 @@ sudo python3 ~/generator.py
 sudo grep -oP '"LAB [^"]+"' ~/snort_logs/alert_fast.txt | sort | uniq -c
 ```
 
-### 5b. RESPONSE demo (automatic blocking)
+### 5b. RESPONSE demo (Scripted blocking)
 
 **Ubuntu T1** — start Snort again (same command, fresh file).
 **Fedora** — attack the sensor:
