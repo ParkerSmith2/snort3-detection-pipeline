@@ -1,0 +1,24 @@
+# CYB 334 Final Project -- Track B custom Snort 3 detection rules
+# The "DETECT" stage. Each rule alerts on one reconnaissance / scan technique.
+# Load with:  snort -c /usr/local/etc/snort/snort.lua -R local.rules ...
+# Custom SIDs 1000001-1000006.
+
+# 1) ICMP echo request (ping sweep). itype:8 = echo request.
+alert icmp any any -> any any (msg:"LAB ICMP echo request"; itype:8; sid:1000001; rev:2;)
+
+# 2) FIN scan -- only the FIN flag is set (does not occur in normal traffic).
+alert tcp any any -> any any (msg:"LAB FIN scan"; flags:F; sid:1000002; rev:1;)
+
+# 3) NULL scan -- no TCP flags set at all.
+alert tcp any any -> any any (msg:"LAB NULL scan"; flags:0; sid:1000003; rev:1;)
+
+# 4) XMAS scan -- FIN + PSH + URG set together.
+alert tcp any any -> any any (msg:"LAB XMAS scan"; flags:FPU; sid:1000004; rev:1;)
+
+# 5) SYN scan -- rate-tuned so normal single connections do NOT alert.
+#    Fires only on a burst of >= 20 SYNs from one source within 5 seconds.
+#    Also catches -sT (connect) and -sV (version) during their port-discovery phase.
+alert tcp any any -> any any (msg:"LAB SYN scan (rapid SYNs)"; flags:S; detection_filter:track by_src, count 20, seconds 5; sid:1000005; rev:1;)
+
+# 6) UDP scan -- fires on a burst of >= 10 UDP probes from one source within 5 seconds.
+alert udp any any -> any any (msg:"LAB UDP scan (rapid UDP probes)"; detection_filter:track by_src, count 10, seconds 5; sid:1000006; rev:1;)
